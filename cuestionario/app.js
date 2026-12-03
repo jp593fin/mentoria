@@ -327,7 +327,12 @@ function notice() {
   if (url && /^https:\/\//.test(url)) {
     details.append(node("a",{href:url,target:"_blank",rel:"noopener noreferrer"},"Leer el aviso de privacidad"));
   } else {
-    details.append(node("p",{},"Borrador para pruebas. Usa datos ficticios. La información del formulario se utiliza para revisar la solicitud y preparar la mentoría. El consentimiento comercial es opcional."));
+    details.append(
+      node("p",{},"Juan Pablo Votruba es el responsable del tratamiento. Para consultas sobre tus datos, escribe a finanzas@juanvotruba.com."),
+      node("p",{},"Usamos tus datos de contacto y tus respuestas para atender tu solicitud y preparar la mentoría. Guardamos la solicitud en Google Sheets. Conservamos las solicitudes que no se convierten en clientes hasta 90 días desde la última interacción."),
+      node("p",{},"Si eliges recibir el newsletter, compartimos tu correo con Kit para gestionar la suscripción. Puedes darte de baja desde los correos."),
+      node("p",{},"Puedes solicitar acceso, corrección o eliminación de tus datos y ejercer los demás derechos aplicables escribiendo a finanzas@juanvotruba.com.")
+    );
   }
   return details;
 }
@@ -552,26 +557,57 @@ function navigate(delta) {
   render();
 }
 
-function send(payload) {
+function readReceipt(endpoint, id, signal) {
+  return new Promise(resolve=>{
+    const callback = "mentoriaAck_" + crypto.randomUUID().replace(/-/g,"");
+    const url = new URL(endpoint);
+    url.searchParams.set("recibo",id);
+    url.searchParams.set("callback",callback);
+    const script = document.createElement("script");
+    const finish = value=>{
+      clearTimeout(timer);
+      signal.removeEventListener("abort",cancel);
+      script.remove();
+      delete window[callback];
+      resolve(value);
+    };
+    const cancel = ()=>finish(false);
+    const timer = setTimeout(cancel,4500);
+    window[callback] = result=>finish(result === true);
+    signal.addEventListener("abort",cancel,{once:true});
+    script.onerror = cancel;
+    script.src = url.href;
+    document.head.append(script);
+  });
+}
+
+async function send(payload) {
   if (demo) {
-    if (params.get("error")==="1") return Promise.resolve({ok:false,code:"ALMACENAMIENTO"});
-    return Promise.resolve({ok:true,solicitud_id:payload.solicitud_id});
+    if (params.get("error")==="1") return {ok:false,code:"ALMACENAMIENTO"};
+    return {ok:true,solicitud_id:payload.solicitud_id};
   }
   const endpoint = meta("apps-script-url");
-  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(endpoint)) {
-    return Promise.resolve({ok:false,code:"CONFIG"});
-  }
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(endpoint)) return {ok:false,code:"CONFIG"};
   const controller = new AbortController();
-  const timeout = setTimeout(()=>controller.abort(),30000);
-  return fetch(endpoint,{
-    method:"POST",
-    headers:{"Content-Type":"text/plain;charset=UTF-8"},
-    body:JSON.stringify(payload),
-    signal:controller.signal
-  }).then(async response=>{
-    if (!response.ok) throw Error("transport");
-    return response.json();
-  }).finally(()=>clearTimeout(timeout));
+  const timeout = setTimeout(()=>controller.abort(),36000);
+  try {
+    // El POST cruza de GitHub a Google. Su respuesta opaca no confirma el guardado.
+    const posting = fetch(endpoint,{method:"POST",mode:"no-cors",
+      headers:{"Content-Type":"text/plain;charset=UTF-8"},
+      body:JSON.stringify(payload),signal:controller.signal});
+    // El recibo solo indica si se guardó ese identificador; no devuelve datos del cliente.
+    posting.catch(()=>{});
+    for (let i=0;i<10 && !controller.signal.aborted;i++) {
+      await new Promise(resolve=>setTimeout(resolve,2200));
+      if (controller.signal.aborted) break;
+      if (await readReceipt(endpoint,payload.solicitud_id,controller.signal)) {
+        return {ok:true,solicitud_id:payload.solicitud_id};
+      }
+    }
+    return {ok:false,code:"ALMACENAMIENTO"};
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 async function submit() {
@@ -601,9 +637,17 @@ async function submit() {
     try { localStorage.removeItem(STORAGE); } catch (_) {}
     state = null;
     track("formulario_completado",{duracion_seg:payload.duracion_seg});
+    if (!demo) {
+      location.assign("https://mentoria.juanvotruba.com/gracias.html");
+      return;
+    }
     chooseScreen("final");
-    $("final-title").textContent = demo ? "Prueba local completada" : "Recibí tu solicitud";
-    $("final-note").textContent = demo ? "El envío fue simulado. Tus respuestas no se enviaron a Google Sheets, correo ni Kit." : "Revisaré tus respuestas y te contactaré por correo.";
+    const firstName = answers.nombre.trim().split(/\s+/)[0];
+    const chosen = answers.servicio && answers.servicio !== SERVICES[2] ? "Elegiste " + answers.servicio + ". " : "";
+    $("final-title").textContent = demo ? "Prueba local completada" : "¡Listo, " + firstName + "!";
+    $("final-note").textContent = demo
+      ? "El envío fue simulado. Tus respuestas no se enviaron a Google Sheets, correo ni Kit."
+      : chosen + "Recibí tu solicitud. Te confirmo por correo en menos de 24 horas hábiles y coordinamos la fecha de tu sesión. Revisa también la carpeta de spam.";
     $("final-title").focus();
   } catch (_) {
     showError("No pudimos confirmar el guardado. Tus respuestas siguen disponibles para reintentar.",true);
