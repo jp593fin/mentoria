@@ -9,14 +9,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=20261214">
+<script>
+/* Al recargar, la pagina vuelve al inicio */
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+(function(){var n=performance.getEntriesByType('navigation')[0];
+if(n&&n.type==='reload'&&location.hash)history.replaceState(null,'',location.pathname+location.search);})();
+</script>
 </head>
 <body>
 <header class="top">
 <div class="wrap">
 <div class="avatar"><img src="avatar.png" alt="Juan Votruba" width="96" height="96"></div>
 <div class="bar"></div>
-<div class="brand"><b>Juan Votruba</b><span>Inversiones y libertad financiera</span><i>Mentoría 1:1</i></div>
+<div class="brand"><b>Juan Votruba</b><span>Construye tu libertad.</span><i>Mentoría 1:1</i></div>
 </div>
 </header>
 <main class="page">
@@ -37,7 +43,7 @@
 <div>© 2026 Juan Votruba · <a href="privacidad.html">Política de privacidad</a></div>
 <div>Contenido educativo e informativo. No es asesoría financiera, legal ni tributaria, ni una recomendación de comprar o vender ningún activo. Invertir implica riesgo, incluida la pérdida del capital.</div>
 </div>
-<div class="tag">LIBERTAD FINANCIERA.<br><span>SIN EXCUSAS.</span></div>
+<div class="tag">Construye tu libertad.</div>
 </div>
 </footer>
 </body>
