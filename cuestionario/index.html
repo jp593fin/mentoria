@@ -16,6 +16,7 @@
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 (function(){var n=performance.getEntriesByType('navigation')[0];
 if(n&&n.type==='reload'&&location.hash)history.replaceState(null,'',location.pathname+location.search);})();
+addEventListener('pageshow',function(){var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload')scrollTo({top:0,behavior:'instant'});});
 </script>
 </head>
 <body>
