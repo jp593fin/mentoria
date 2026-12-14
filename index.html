@@ -14,13 +14,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261214">
+<link rel="stylesheet" href="styles.css?v=20261214b">
 <style>.cta .btn-q{background:var(--ink);color:#fff;align-self:center}.cta .btn-q:hover{color:#fff}@media (max-width:860px){.cta .btn-q{align-self:flex-start}}</style>
 <script>
 /* Al recargar, la pagina vuelve al inicio */
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 (function(){var n=performance.getEntriesByType('navigation')[0];
 if(n&&n.type==='reload'&&location.hash)history.replaceState(null,'',location.pathname+location.search);})();
+addEventListener('pageshow',function(){var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload')scrollTo({top:0,behavior:'instant'});});
 </script>
 </head>
 <body>
@@ -170,11 +171,15 @@ if(n&&n.type==='reload'&&location.hash)history.replaceState(null,'',location.pat
 
 <section class="cta" id="empezar">
 <div class="wrap">
+<div class="cta-t">
 <h2>¿Empezamos con tu primer portafolio?</h2>
 <p>Responde un cuestionario corto. Lo leo yo personalmente y te escribo para ver juntos si es para ti.</p>
+</div>
+<div class="cta-f">
 <a class="btn btn-q" href="cuestionario/">Empezar mi cuestionario</a>
 <div class="micro">Toma unos 5 minutos. Con tus respuestas te digo qué nivel te conviene.</div>
 <p style="font-size:15px">¿Prefieres escribirme directo? <a href="mailto:finanzas@juanvotruba.com?subject=Mentor%C3%ADa%201%3A1">finanzas@juanvotruba.com</a></p>
+</div>
 </div>
 </section>
 </main>

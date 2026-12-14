@@ -9,12 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261214">
+<link rel="stylesheet" href="styles.css?v=20261214b">
 <script>
 /* Al recargar, la pagina vuelve al inicio */
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 (function(){var n=performance.getEntriesByType('navigation')[0];
 if(n&&n.type==='reload'&&location.hash)history.replaceState(null,'',location.pathname+location.search);})();
+addEventListener('pageshow',function(){var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload')scrollTo({top:0,behavior:'instant'});});
 </script>
 </head>
 <body>
