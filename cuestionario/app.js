@@ -35,7 +35,7 @@ const CORE = [
     choice("edad","Rango de edad",[MINOR,"18–29 años","30–39 años","40–49 años","50–59 años","60–69 años","70 años o más","Prefiero no responder"])
   ]),
   step("servicio","¿Qué servicio te interesa?",[choice("servicio","Servicio",SERVICES)],
-    "Si empiezas con Arranque, puedes pasarte a Acompañamiento en los 30 días siguientes a tu sesión inicial pagando solo la diferencia ($135)."),
+    "Puedes pasar de Arranque a Acompañamiento dentro de los 30 días siguientes a tu sesión inicial, sujeto a disponibilidad. Se descuenta todo lo que pagaste y se respetan las tarifas de la fecha en que contrataste Arranque."),
   step("objetivos","¿Qué quieres lograr con tus inversiones?",[
     choice("objetivo","Objetivo principal",GOALS),
     other("objetivo_otro","Cuéntame brevemente tu objetivo","objetivo","Otro"),
@@ -234,8 +234,8 @@ const params = new URLSearchParams(location.search);
 const demo = !gas && (location.protocol === "file:" ||
   (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) && params.get("demo") === "1"));
 const serviceCopy = [
-  ["Arranque · $90","Sesión de 60 min, plan escrito y un seguimiento en la semana 4."],
-  ["Acompañamiento 90 días · $225","Sesión de 90 min, plan escrito, dos seguimientos, un mensaje por semana y revisión al día 90."],
+  ["Arranque","Sesión de 60 min, plan escrito y un seguimiento de 30 min el día 30."],
+  ["Acompañamiento 90 días","Sesión de 90 min, plan escrito, dos seguimientos de 30 min los días 30 y 75, un mensaje semanal con respuesta en 48 h y revisión escrita el día 90."],
   ["No estoy seguro","Podemos conversarlo al revisar tu solicitud."]
 ];
 const pages = [
@@ -380,6 +380,7 @@ function optionField(field) {
     control.checked = field.multi ? selected.includes(value) : a[field.id] === value;
     const copy = field.id==="servicio"?serviceCopy[i]:null;
     const label = node("span",{},copy?.[0]||value);
+    if (copy && i<2) { label.dataset.servicio=String(i); label.textContent=window.tarifaMentoria?.(i) || copy[0]; }
     if (copy) label.append(node("small",{},copy[1]));
     control.addEventListener("change",()=>{
       if (!field.multi) { update(field.id,value,control); return; }
