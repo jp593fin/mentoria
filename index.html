@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=20261214b">
-<style>.cta .btn-q{background:var(--ink);color:#fff;align-self:center}.cta .btn-q:hover{color:#fff}@media (max-width:860px){.cta .btn-q{align-self:flex-start}}</style>
+<style>.cta .btn-q{background:var(--ink);color:#fff;align-self:center}.cta .btn-q:hover{color:#fff}@media (max-width:860px){.cta .btn-q{align-self:flex-start}}@media(max-width:374px){.hero .pdf{max-width:calc(100vw - 48px)}.price{flex-wrap:wrap}}</style>
 <script>
 /* Al recargar, la pagina vuelve al inicio */
 if('scrollRestoration' in history)history.scrollRestoration='manual';
@@ -23,6 +23,7 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 if(n&&n.type==='reload'&&location.hash)history.replaceState(null,'',location.pathname+location.search);})();
 addEventListener('pageshow',function(){var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload')scrollTo({top:0,behavior:'instant'});});
 </script>
+<script defer src="tarifas.js?v=1"></script>
 </head>
 <body>
 
@@ -46,7 +47,7 @@ addEventListener('pageshow',function(){var n=performance.getEntriesByType('navig
 <p class="lead">Tú decides y ejecutas; yo te guío en cada decisión, desde abrir tu cuenta hasta tu primera compra. Terminas con un plan por escrito al que puedes volver cuando tengas dudas.</p>
 
 <a class="btn btn-q" href="cuestionario/">Empezar mi cuestionario</a>
-<div class="micro">Toma unos 5 minutos. Te escribo en menos de 24 horas hábiles. Sin compromiso hasta que reserves tu cupo. También recibes Lunes en Wall Street, mi correo de cada lunes; cancela cuando quieras.</div>
+<div class="micro">Toma unos 5 minutos. Te escribo en menos de 24 horas hábiles. Sin compromiso hasta que reserves tu cupo. También puedes suscribirte a Lunes en Wall Street, mi newsletter gratuito de cada lunes.</div>
 <div class="facts"><span>Videollamada 1:1</span><span>Plan por escrito</span><span>Seguimiento incluido</span></div>
 </div>
 
@@ -77,15 +78,15 @@ addEventListener('pageshow',function(){var n=performance.getEntriesByType('navig
 <h2>Los dos niveles</h2>
 <div class="plans">
 <div class="plan">
-<small>Una sesión</small>
+<small>Para empezar</small>
 <h3>Arranque</h3>
 <p class="for">Quieres un plan claro y ejecutarlo tú mismo.</p>
-<div class="price"><s>$110</s><b>$90</b><span>USD · pago único</span></div>
+<div class="price" data-plan="0"><s></s><b>Consultar tarifa</b><span>USD · pago único</span></div>
 <ul>
 <li><b>Sesión inicial</b> de 60 min por videollamada</li>
 <li><b>Cuestionario</b> previo</li>
 <li><b>Plan escrito</b> con tu portafolio</li>
-<li><b>1 seguimiento</b> de 30 min, a las 4 semanas</li>
+<li><b>1 seguimiento</b> de 30 min, el día 30</li>
 </ul>
 <a class="btn" href="cuestionario/?nivel=arranque">Quiero Arranque</a>
 <p class="slots">8 cupos al mes</p>
@@ -94,20 +95,21 @@ addEventListener('pageshow',function(){var n=performance.getEntriesByType('navig
 <small>Más completo</small>
 <h3>Acompañamiento 90 días</h3>
 <p class="for">Quieres compañía durante tus primeras compras y ajustes.</p>
-<div class="price"><s>$275</s><b>$225</b><span>USD · pago único</span></div>
+<div class="price" data-plan="1"><s></s><b>Consultar tarifa</b><span>USD · pago único</span></div>
 <ul>
 <li><b>Sesión inicial</b> de 90 min por videollamada</li>
 <li><b>Cuestionario</b> previo</li>
 <li><b>Plan escrito</b> con tu portafolio</li>
-<li><b>2 seguimientos</b> de 30 min, en los meses 1 y 3</li>
+<li><b>2 seguimientos</b> de 30 min, los días 30 y 75</li>
 <li><b>1 mensaje por semana</b>, respuesta en 48 h</li>
-<li><b>Revisión final</b> al cierre de los 90 días</li>
+<li><b>Revisión escrita</b> el día 90</li>
 </ul>
 <a class="btn" href="cuestionario/?nivel=90">Quiero 90 días</a>
 <p class="slots">3 cupos al mes</p>
 </div>
 </div>
-<p class="deadline">Precio de lanzamiento hasta el <b>31 de diciembre de 2026</b>. Desde enero: $110 y $275.</p>
+<p class="deadline" id="vigencia"></p>
+<p class="deadline">Puedes pasar de Arranque a Acompañamiento dentro de los 30 días siguientes a tu sesión inicial, sujeto a disponibilidad. Se descuenta todo lo que pagaste y se respetan las tarifas de la fecha en que contrataste Arranque.</p>
 </div>
 </section>
 
@@ -131,8 +133,8 @@ addEventListener('pageshow',function(){var n=performance.getEntriesByType('navig
 <h2>Lo que te llevas, por escrito.</h2>
 <p>Perfil de riesgo, distribución del portafolio con el porqué de cada fondo, la ruta práctica y el seguimiento. Son planes de ejemplo, sin datos personales.</p>
 <div class="dl">
-<a href="plan-ejemplo-arranque.pdf" download><b>Plan Arranque</b><span>Ejemplo · PDF, 8 páginas</span></a>
-<a href="plan-ejemplo-90-dias.pdf" download><b>Plan 90 días</b><span>Ejemplo · PDF, 10 páginas</span></a>
+<a href="plan-ejemplo-arranque.pdf?v=20261216" download><b>Plan Arranque</b><span>Ejemplo · PDF, 8 páginas</span></a>
+<a href="plan-ejemplo-90-dias.pdf?v=20261216" download><b>Plan 90 días</b><span>Ejemplo · PDF, 10 páginas</span></a>
 </div>
 </div>
 <div class="cols" style="flex:1 1 440px">
