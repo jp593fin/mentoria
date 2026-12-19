@@ -287,7 +287,15 @@ function node(tag, attrs = {}, ...children) {
 function readSaved() {
   try {
     const draft = JSON.parse(localStorage.getItem(STORAGE));
-    if (draft?.answers && draft?.visited && Date.now() - draft.updated < 7 * DAY) return draft;
+    if (draft?.answers && draft?.visited && Date.now() - draft.updated < 7 * DAY) {
+      // No atribuir al aviso vigente una aceptación guardada para otro aviso.
+      const privacyVersion = meta("privacy-version");
+      if (draft.privacyAcceptedVersion !== privacyVersion) {
+        draft.answers.privacidad = false;
+        delete draft.privacyAcceptedVersion;
+      }
+      return draft;
+    }
     localStorage.removeItem(STORAGE);
   } catch (_) { /* El cuestionario también funciona sin almacenamiento local. */ }
   return null;
@@ -416,7 +424,19 @@ function update(id,value,control) {
   const before = pageFields(currentPage(pageRoute(state.answers))).map(field=>field.id).join();
   state.answers[id] = value;
   prune(state.answers);
-  state.attempt = null;
+  if (id === "privacidad") {
+    const privacyVersion = meta("privacy-version");
+    state.privacyAcceptedVersion = value === true ? privacyVersion : null;
+    // Conservar el ID de un envío anterior durante la transición del aviso.
+    // El recibo del receptor identifica también las solicitudes ya registradas.
+    if (state.attempt && state.attempt.privacy !== privacyVersion && value === true) {
+      state.attempt = {...state.attempt, privacy:privacyVersion};
+    } else {
+      state.attempt = null;
+    }
+  } else {
+    state.attempt = null;
+  }
   $("form-error").hidden = true;
   const screens = pageRoute(state.answers);
   const after = pageFields(currentPage(screens)).map(field=>field.id).join();
